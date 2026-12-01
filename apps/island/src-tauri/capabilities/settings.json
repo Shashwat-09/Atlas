@@ -1,0 +1,9 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "settings",
+  "description": "The Settings window. Atlas's own commands (get_token, set_autostart, set_listen_shortcut, quit_app, open_settings) need no entry: with no app manifest in build.rs, app commands are open to every window. This grants the core APIs the page loads.",
+  "windows": ["settings"],
+  "permissions": [
+    "core:default"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "chat",
+  "description": "The Atlas Chat window. Atlas's own commands (get_token, core_port, chat_take_pending, open_chat) need no entry: with no app manifest in build.rs, app commands are open to every window (see settings.json). This grants the core APIs the page loads, including listening for the shell's chat_open event.",
+  "windows": ["chat"],
+  "permissions": [
+    "core:default"
+  ]
+}

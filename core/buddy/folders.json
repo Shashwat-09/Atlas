@@ -1,0 +1,8 @@
+{
+  "_": "Folders under %LOCALAPPDATA%. Read by the core (datadir.py) and built into the notch (src-tauri/build.rs); the installer's hooks.nsh repeats 'installed' and a test checks it. 'install' is where the per-user installer puts the app itself, so no data folder may be named that.",
+  "dev": "AtlasDev",
+  "dev_legacy": "Buddy",
+  "installed": "AtlasData",
+  "install": "Atlas",
+  "moved_marker": "moved-from-buddy.json"
+}

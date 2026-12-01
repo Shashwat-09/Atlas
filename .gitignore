@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Node / build output
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Rust / Tauri
+apps/island/src-tauri/target/
+apps/island/src-tauri/gen/
+
+# Local model downloads and runtime data
+core/models/
+*.log
+
+# Secrets
+.env
+sync.log
+add.log
+gpu-sync.log
+release-build.log
+winrt-add.log
+
+# Requests Atlas hands to Claude Code (work_on_my_code)
+.buddy-requests/
+
+# Atlas installer build (apps/island/src-tauri/installer/build-installer.ps1)
+apps/island/src-tauri/installer/stage/
+apps/island/src-tauri/installer/cache/

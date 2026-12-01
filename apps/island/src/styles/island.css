@@ -1,0 +1,513 @@
+/* The notch window is transparent; only the island is drawn. */
+html, body.island-body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+.stage {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100vw;
+  height: 100vh;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+/* Over a fullscreen video or game, the idle island slides out of the way. */
+.stage-hidden { transform: translateY(-40px); opacity: 0; }
+
+/*
+ * The island is solid black hanging from the top edge, like the camera notch it grows out of: no blur, no
+ * translucency, no highlights. Live Activities in the Dynamic Island "use a black opaque background"
+ * (live-activities.md), so it stays black in light mode too. A 1 px key line separates it from a dark desktop,
+ * tinted by mood (listening, needs you, done) the way Apple tints the island's key line. Tokens are at the end.
+ */
+.island {
+  position: relative;
+  background: var(--island);
+  color: var(--text);
+  overflow: hidden;
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+  box-shadow: 0 0 0 1px var(--keyline);
+  transition: box-shadow 0.35s ease;
+  min-height: 34px;
+  max-height: calc(100vh - 12px);
+}
+/* Open, it lifts off the desktop a little: a soft shadow under a solid surface, not glass. */
+.island.expanded { box-shadow: 0 0 0 1px var(--keyline), var(--lift); }
+
+.island-content { width: 100%; position: relative; }
+
+/* ------------------------------------------------ compact bar */
+.bar {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 14px;
+  white-space: nowrap;
+}
+.bar.centered { justify-content: center; }
+.bar-label { color: var(--text-2); font-size: var(--fs-small); min-width: 0; }
+.bar-label strong { color: var(--text); font-weight: 600; }
+
+.eyes { display: inline-flex; align-items: center; height: 18px; flex: none; }
+.eye { display: block; transform-origin: center; }
+
+.status-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; display: inline-block; }
+/* Shape doubles colour: "needs you" pulses, "done" is a ring. */
+.s-working { background: var(--accent); }
+/* "Needs you" is a diamond, so it differs from "working" by shape as well as colour. */
+.s-waiting { background: var(--warn); border-radius: 1.5px; transform: rotate(45deg) scale(0.9); animation: pulse 1.2s ease-in-out infinite; }
+.s-done { background: transparent; box-shadow: inset 0 0 0 1.5px var(--ok); }
+.s-idle { background: var(--text-3); }
+.s-text-working { color: var(--accent); }
+.s-text-waiting { color: var(--warn); }
+.s-text-done { color: var(--ok); }
+.s-text-idle { color: var(--text-3); }
+@keyframes pulse { 50% { opacity: 0.35; } }
+
+.compact-timer { color: var(--accent); font-variant-numeric: tabular-nums; }
+.cam-on { color: var(--ok); }
+
+.stop-btn {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  height: 24px; padding: 0 11px; border: 0; border-radius: 12px;
+  background: rgba(255, 105, 97, 0.2); color: #ff9d97; font: inherit; font-size: var(--fs-small); font-weight: 600;
+  cursor: default;
+}
+.stop-btn:hover { background: var(--bad); color: #1a0504; }
+.stop-btn:active { transform: scale(0.97); }
+.stop-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.wave { display: inline-flex; align-items: center; gap: 3px; height: 16px; }
+.wave span {
+  width: 3px; height: 100%; border-radius: 2px; background: var(--accent);
+  animation: wave 0.9s ease-in-out infinite;
+  transform-origin: center;
+}
+@keyframes wave { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }
+
+/* Working: solid text that breathes gently, with no light sweeping across it; with reduced motion it stays still. */
+.working-label { color: var(--text-2); animation: breathe 1.8s ease-in-out infinite alternate; }
+@keyframes breathe { from { opacity: 1; } to { opacity: 0.6; } }
+
+/* ------------------------------------------------ expanded presentations */
+.expanded-body { padding: 10px 14px 14px; }
+
+.reply-text {
+  margin: 8px 0 0;
+  font-size: var(--fs-title);
+  line-height: 1.45;
+  white-space: pre-wrap;
+  user-select: text;
+  max-height: 300px;
+  overflow-y: auto;
+}
+.reply-text.partial { padding: 0 14px 14px; margin: 0; font-size: var(--fs-body); color: var(--text-2); max-height: 220px; }
+
+.card { display: flex; flex-direction: column; gap: 8px; }
+.card-head { display: flex; align-items: center; gap: 8px; }
+.card-eyebrow { font-size: var(--fs-small); color: var(--text-2); font-weight: 500; }
+.card-meta { margin-left: auto; font-size: var(--fs-caption); color: var(--text-3); font-variant-numeric: tabular-nums; }
+.card-title { margin: 0; font-size: var(--fs-title); font-weight: 600; line-height: 1.3; }
+.card-detail {
+  margin: 0;
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-family: var(--mono);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  color: var(--text-2);
+  max-height: 150px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+}
+.card-actions { display: flex; gap: 8px; align-items: center; margin-top: 2px; }
+/* A notice with buttons (research ready): its two-sentence summary, at most three lines. */
+.notice-body {
+  margin: 0; color: var(--text-2); font-size: var(--fs-small); line-height: 1.45;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.suggest-fact { margin: 0; font-size: var(--fs-body); color: var(--text-2); line-height: 1.4; word-break: break-word; }
+
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.dot-warn { background: var(--warn); }
+.dot-ok { background: var(--ok); }
+.dot-bad { background: var(--bad); }
+
+/* ------------------------------------------------ panel */
+.panel { display: flex; flex-direction: column; max-height: 520px; }
+.tabs { display: flex; align-items: center; gap: 2px; padding: 10px 10px 6px; }
+.tab {
+  border: 0; background: transparent; color: var(--text-2);
+  padding: 5px 10px; border-radius: 8px; font-size: var(--fs-body); font-weight: 500;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 28px;
+}
+.tab:hover { color: var(--text); background: var(--surface); }
+.tab.on { color: var(--text); background: var(--surface-2); }
+.badge {
+  background: var(--warn); color: #1a1000; border-radius: 9px; font-size: 10px; font-weight: 700;
+  min-width: 16px; height: 16px; display: inline-grid; place-items: center; padding: 0 4px;
+}
+.panel-body { overflow-y: auto; padding: 4px 14px 14px; }
+.panel-body::-webkit-scrollbar, .reply-text::-webkit-scrollbar, .card-detail::-webkit-scrollbar { width: 6px; }
+.panel-body::-webkit-scrollbar-thumb, .reply-text::-webkit-scrollbar-thumb, .card-detail::-webkit-scrollbar-thumb {
+  background: var(--surface-2); border-radius: 3px;
+}
+
+.stack { display: flex; flex-direction: column; gap: 12px; }
+.row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.spacer { flex: 1; }
+.muted { color: var(--text-2); }
+.small { font-size: var(--fs-small); }
+.mono { font-family: var(--mono); }
+.nowrap { white-space: nowrap; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.note { margin: 0; color: var(--text-2); }
+.empty { margin: 8px 0; color: var(--text-3); font-size: var(--fs-small); text-align: center; line-height: 1.5; }
+
+.inset { background: var(--surface); border-radius: var(--r-card); padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+.section-title { margin: 0 0 6px; font-size: var(--fs-caption); font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em; }
+
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+
+/* ------------------------------------------------ controls (desktop sizes: 28 pt default) */
+.field {
+  flex: 1; min-width: 0; height: 32px;
+  background: var(--surface-2); border: 1px solid transparent; border-radius: var(--r-control);
+  padding: 0 10px; color: var(--text); outline: none; user-select: text;
+}
+.field::placeholder { color: var(--text-3); }
+.field:focus { border-color: rgba(139, 156, 255, 0.6); }
+.field.bare { background: transparent; border: 0; height: 30px; padding: 0; }
+.field.area { height: 90px; padding: 8px 10px; resize: none; width: 100%; line-height: 1.45; }
+.ask { display: flex; gap: 6px; align-items: center; }
+.search { display: flex; align-items: center; gap: 8px; background: var(--surface-2); border-radius: var(--r-control); padding: 0 10px; }
+.select { background: var(--surface-2); border: 0; border-radius: 8px; height: 28px; padding: 0 8px; color: var(--text); }
+
+.btn {
+  height: 28px; padding: 0 12px; border-radius: 8px; border: 0;
+  background: var(--surface-2); color: var(--text); font-weight: 500; white-space: nowrap;
+}
+.btn:hover { background: #2e2e32; }
+.btn:disabled { opacity: 0.4; }
+.btn-primary { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.btn-primary:hover { background: #a2b0ff; }
+.btn-quiet { background: transparent; color: var(--text-2); padding: 0 6px; }
+.btn-quiet:hover { background: transparent; color: var(--text); }
+
+.icon-btn {
+  width: 28px; height: 28px; border-radius: 8px; border: 0; background: transparent; color: var(--text-2);
+  display: inline-grid; place-items: center; flex: none;
+}
+.icon-btn:hover { background: var(--surface-2); color: var(--text); }
+.icon-btn:disabled { opacity: 0.35; }
+.icon-btn.sm { width: 22px; height: 22px; }
+.icon-btn.on { color: var(--text); background: var(--surface-2); }
+.icon-btn.rec { color: var(--bad); background: rgba(255, 105, 97, 0.14); }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px;
+  border-radius: 12px; border: 0; background: var(--surface); color: var(--text-2); font-size: var(--fs-small);
+}
+button.chip:hover { color: var(--text); }
+.chip-warn { color: var(--warn); }
+.chip-dim { color: var(--text-3); }
+
+.tier { font-size: var(--fs-caption); color: var(--text-3); }
+.tier-claude { color: var(--accent); }
+
+.switch { width: 36px; height: 22px; border-radius: 11px; border: 0; background: var(--surface-2); position: relative; flex: none; transition: background 0.18s; }
+.switch .knob { position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.18s; }
+.switch.on { background: var(--ok); }
+.switch.on .knob { transform: translateX(14px); }
+.switch:disabled { opacity: 0.4; }
+
+/* ------------------------------------------------ clipboard */
+.clip-list li { position: relative; }
+.clip {
+  width: 100%; display: flex; gap: 10px; align-items: flex-start; text-align: left;
+  border: 0; background: transparent; border-radius: 10px; padding: 8px; padding-right: 60px;
+}
+.clip:hover { background: var(--surface); }
+.glyph { width: 22px; height: 22px; border-radius: 6px; background: var(--surface-2); display: grid; place-items: center; color: var(--text-2); flex: none; position: relative; }
+.star-badge { position: absolute; right: -3px; top: -3px; color: var(--warn); }
+.clip-hint { margin: 0 2px; font-size: var(--fs-caption); }
+/* Starred: the star button is filled and tinted, like the badge on the clip. */
+.icon-btn.star-btn.on { color: var(--warn); background: transparent; }
+.swatch { width: 22px; height: 22px; border-radius: 6px; flex: none; box-shadow: inset 0 0 0 1px var(--hairline); }
+.clip-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+.clip-text {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  line-height: 1.4; word-break: break-word;
+}
+.clip-img { max-width: 100%; max-height: 90px; border-radius: 6px; object-fit: contain; align-self: flex-start; }
+.clip-meta { font-size: var(--fs-caption); color: var(--text-3); }
+.clip-tools { position: absolute; right: 6px; top: 8px; display: none; gap: 2px; }
+.clip-list li:hover .clip-tools, .clip-list li:focus-within .clip-tools { display: inline-flex; }
+
+/* ------------------------------------------------ notes */
+.todo { padding: 5px 2px; }
+.event { padding: 5px 2px; }
+.event-when { flex: none; font-variant-numeric: tabular-nums; }
+.todo.done .truncate { color: var(--text-3); text-decoration: line-through; }
+/* 28x28 hit area (desktop default) around an 18px ring. */
+.check {
+  width: 28px; height: 28px; margin: -5px; border: 0; background: transparent; padding: 0;
+  display: grid; place-items: center; flex: none; color: var(--accent-ink); position: relative;
+}
+.check::before {
+  content: ""; position: absolute; inset: 5px; border-radius: 50%; border: 1.5px solid var(--text-3);
+}
+.check.on::before { background: var(--accent); border-color: var(--accent); }
+.check svg { position: relative; }
+.reveal { opacity: 0; }
+li:hover .reveal, li:focus-within .reveal, .reveal:focus-visible { opacity: 1; }
+.note-item { background: var(--surface); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+.note-body { display: flex; gap: 8px; align-items: flex-start; text-align: left; border: 0; background: transparent; padding: 0; white-space: pre-wrap; line-height: 1.45; }
+
+/* ------------------------------------------------ agents + settings */
+.agent { display: flex; gap: 10px; align-items: flex-start; padding: 8px 4px; border-bottom: 1px solid var(--hairline); }
+.agent:last-child { border-bottom: 0; }
+.agent .status-dot { margin-top: 5px; }
+.agent-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.connect { gap: 10px; }
+.agent-main.grow { flex: 1; }
+/* The whole session header is one button, so a click or Enter expands it. */
+.agent-head {
+  display: flex; flex-direction: column; gap: 2px; width: 100%; min-width: 0; text-align: left;
+  border: 0; background: transparent; color: var(--text); padding: 0; border-radius: 6px;
+}
+.agent-head:hover strong { color: var(--accent); }
+.agent .icon-btn.sm { margin-top: 1px; }
+.chev { flex: none; transition: transform 0.18s; }
+.chev.up { transform: rotate(180deg); }
+.agent-detail { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; }
+.msgs { gap: 4px; }
+.msg {
+  display: flex; gap: 8px; align-items: baseline; justify-content: space-between;
+  background: var(--surface); border-radius: 8px; padding: 5px 8px;
+}
+.msg-text { min-width: 0; word-break: break-word; user-select: text; }
+.folder-select { max-width: 150px; min-width: 0; }
+.card-note { flex: none; height: 30px; }
+.s-text-bad { color: var(--bad); }
+.link-btn.accent { color: var(--accent); margin-top: 6px; }
+.link-btn.accent:hover { text-decoration: underline; }
+
+/* Now tab: active agent sessions, one line, opens the Agents tab. */
+.now-agents {
+  flex-direction: row; align-items: center; gap: 8px; border: 0; color: var(--text);
+  text-align: left; padding: 8px 12px; font: inherit;
+}
+.now-agents:hover { background: var(--surface-2); }
+
+.steps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; color: var(--text-2); line-height: 1.45; }
+.steps strong { color: var(--text); font-weight: 600; }
+.bar.clickable { cursor: default; }
+.bar.clickable:hover .bar-label strong { color: var(--accent); }
+.key-row { display: flex; flex-direction: column; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--hairline); }
+.key-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.pair { display: flex; gap: 14px; align-items: center; }
+.pair p { margin: 0 0 6px; }
+.qr { width: 132px; height: 132px; background: #fff; border-radius: 10px; padding: 6px; flex: none; }
+.qr svg { width: 100%; height: 100%; }
+.cmd-out {
+  margin: 0; max-height: 96px; overflow: auto; white-space: pre-wrap; word-break: break-all;
+  font-family: var(--mono); font-size: var(--fs-small); color: var(--text-2); user-select: text;
+}
+
+/* Segmented control: two or three mutually exclusive choices, the chosen one raised. */
+.segmented { display: inline-flex; background: var(--surface-2); border-radius: 8px; padding: 2px; gap: 2px; }
+.segmented button {
+  border: 0; background: transparent; color: var(--text-2); height: 24px; padding: 0 10px;
+  border-radius: 6px; font-weight: 500; white-space: nowrap;
+}
+.segmented button:hover { color: var(--text); }
+.segmented button[aria-checked="true"] { background: #3a3a3f; color: var(--text); }
+.status-row { flex-wrap: wrap; }
+
+/* ------------------------------------------------ now playing */
+.eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.eq span { width: 3px; height: 100%; border-radius: 1.5px; background: var(--accent); animation: eq 1s ease-in-out infinite; transform-origin: bottom; }
+.eq span:nth-child(2) { animation-delay: 0.25s; }
+.eq span:nth-child(3) { animation-delay: 0.5s; }
+@keyframes eq { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+.media { flex-direction: row; align-items: center; gap: 4px; }
+.routine { align-items: flex-start; }
+
+.key-hint { margin: 0; font-size: var(--fs-caption); color: var(--text-3); text-align: right; }
+.key-hint kbd { font-family: var(--font); font-size: 10px; padding: 1px 4px; border-radius: 4px; background: var(--surface-2); color: var(--text-2); }
+
+.undo-bar {
+  display: flex; align-items: center; gap: 8px; margin: 0 14px 12px; padding: 6px 6px 6px 12px;
+  background: var(--surface-2); border-radius: 10px; font-size: var(--fs-small); color: var(--text-2);
+}
+.undo-btn { color: var(--accent); font-weight: 600; }
+
+/* ------------------------------------------------ shelf */
+.drop-bar { box-shadow: inset 0 0 0 1.5px var(--accent); border-radius: 0 0 18px 18px; }
+.link-btn { border: 0; background: none; padding: 0; color: var(--text); text-align: left; min-width: 0; }
+.link-btn:hover { color: var(--accent); }
+.shelf-item { padding: 3px 0; }
+
+/* ------------------------------------------------ plan usage */
+.usage { display: flex; flex-direction: column; gap: 5px; }
+.meter { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+.meter-fill { display: block; height: 100%; border-radius: 3px; }
+.meter-fill.u-ok { background: var(--accent); }
+.meter-fill.u-warn { background: var(--warn); }
+.meter-fill.u-bad { background: var(--bad); }
+.usage-pct.u-warn { color: var(--warn); }
+.usage-pct.u-bad { color: var(--bad); }
+
+/* Agents tab: the Sessions heading with the Office button beside it. */
+.section-row { margin-bottom: 2px; }
+.section-row .section-title { margin: 0; }
+.office-btn { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); }
+/* Live words in the listening pill: the words heard so far read as words, not as a label. */
+.bar-label.heard { color: var(--text); }
+
+/* ================================================ the notch's solid look (body.island-body only)
+ * Settings and the Office import this file too; they keep their own surfaces. The notch is always black, in light
+ * and dark mode alike, like the hardware notch. Inside it, surfaces step up in solid greys: --island #000, --surface
+ * #141416 (cards, tiles), --surface-2 #222225 (fields, buttons), --btn-hover #2c2c30, --seg-on #333337.
+ * Contrast (WCAG), computed from these values:
+ *   on #000:    --text 19.3:1, --text-2 8.9:1, --text-3 6.4:1, --accent 8.3:1, --warn 10.2:1, --ok 10.4:1, --bad 7.4:1
+ *   on #141416: --text 16.9:1, --text-2 7.8:1, --text-3 5.6:1, --accent 7.3:1, --warn 9.0:1, --ok 9.1:1, --bad 6.5:1
+ *   on #222225: --text 14.6:1, --text-2 6.7:1, --text-3 4.9:1, --accent 6.3:1, --warn 7.7:1, --ok 7.8:1, --bad 5.6:1
+ *   Stop: #ffa39d on #3b1816 8.3:1; on hover #000 on --bad 7.4:1. --accent-ink on --accent 7.6:1.
+ *   The agents' red dots (--agent-dot, a shape, so 3:1 is enough): 6.2:1 on #000.
+ */
+body.island-body {
+  color-scheme: dark;
+  --island: #000;
+  --surface: #141416;
+  --surface-2: #222225;
+  --btn-hover: #2c2c30;
+  --seg-on: #333337;
+  --hairline: rgba(255, 255, 255, 0.08);
+  /* A 1 px edge around cards and tiles, so they read as solid plates on the black. */
+  --edge: rgba(255, 255, 255, 0.06);
+  --keyline: rgba(255, 255, 255, 0.12);
+  --lift: 0 14px 36px rgba(0, 0, 0, 0.38), 0 2px 6px rgba(0, 0, 0, 0.24);
+  --text: #f5f5f7;
+  --text-2: #a8a8ae;
+  --text-3: #8e8e93;
+  --accent: #8b9cff;
+  --accent-ink: #0b0d1a;
+  --warn: #ff9f0a;
+  --ok: #30d158;
+  --bad: #ff6961;
+  --agent-dot: #ff453a;
+  --on-warn: #1a1000;
+  --stop-bg: #3b1816;
+  --stop-ink: #ffa39d;
+}
+/* Increase contrast: a firm edge and brighter grey text. Reduced transparency needs nothing: nothing is see-through. */
+@media (prefers-contrast: more) {
+  body.island-body {
+    --keyline: rgba(255, 255, 255, 0.5); --edge: rgba(255, 255, 255, 0.28); --hairline: rgba(255, 255, 255, 0.28);
+    --text-2: #c7c7cc; --text-3: #aeaeb2;
+  }
+}
+
+/* The key line takes the mood's colour (the class is set on the island): listening and speaking periwinkle,
+   needs you amber, done green. Colour is never the only signal: the eyes and the words change too. */
+.island.tint-listening, .island.tint-speaking { --keyline: rgba(139, 156, 255, 0.55); }
+.island.tint-thinking { --keyline: rgba(139, 156, 255, 0.32); }
+.island.tint-alert { --keyline: rgba(255, 159, 10, 0.6); }
+.island.tint-happy { --keyline: rgba(48, 209, 88, 0.5); }
+
+/* Controls inside the notch use its own solid fills. */
+.island-body .btn:hover { background: var(--btn-hover); }
+.island-body .btn-primary:hover { background: var(--accent); filter: brightness(1.08); }
+.island-body .icon-btn:hover, .island-body .icon-btn.on { background: var(--surface-2); }
+.island-body .segmented button[aria-checked="true"] { background: var(--seg-on); }
+.island-body .field:focus { border-color: color-mix(in srgb, var(--accent) 65%, var(--surface-2)); }
+.island-body .badge { color: var(--on-warn); }
+.island-body .stop-btn { background: var(--stop-bg); color: var(--stop-ink); }
+.island-body .stop-btn:hover { background: var(--bad); color: var(--island); }
+.island-body :is(.inset, .glance-tile, .card-detail, .note-item) { box-shadow: inset 0 0 0 1px var(--edge); }
+
+/* ------------------------------------------------ tabs: a segmented track, the chosen tab raised */
+.island-body .tabs { padding: 10px 10px 8px; }
+.tab-track { display: inline-flex; gap: 2px; padding: 3px; border-radius: 12px; background: var(--surface); }
+.island-body .tab { position: relative; min-height: 26px; padding: 4px 12px; border-radius: 9px; background: transparent; }
+.island-body .tab:hover { background: transparent; color: var(--text); }
+.island-body .tab.on { background: transparent; color: var(--text); font-weight: 600; }
+.tab-pill { position: absolute; inset: 0; z-index: 0; border-radius: 9px; background: var(--seg-on); }
+.tab-label, .tab .badge { position: relative; z-index: 1; }
+
+/* ------------------------------------------------ the resting island's live activity */
+/* Even padding: the agents' dots sit the same distance from both rounded ends. */
+.bar.compact.live { padding: 0 13px; gap: 9px; }
+.live-item { display: inline-flex; align-items: center; gap: 7px; min-width: 0; font-size: var(--fs-small); color: var(--text); }
+.live-item strong { font-weight: 600; }
+.live-icon { color: var(--text-2); flex: none; }
+.timer-icon { color: var(--warn); flex: none; }
+.countdown { font-family: var(--font-display); font-variant-numeric: tabular-nums; font-weight: 600; }
+.live-item .countdown { font-size: var(--fs-body); }
+/* The music bars at the trailing end: green like "playing", so they never read as a third eye. */
+.eq-live { flex: none; height: 11px; }
+.eq-live span { background: var(--ok); }
+
+/* Agents at work: one red dot at each end of the resting island, [dot] eyes ... [dot], so they frame the face
+   instead of reading as more eyes. Notch only: the panel and the Office keep .status-dot and its colours. When an
+   agent needs the user both pulse, so it isn't told by colour alone; with reduced motion they turn into rings. */
+.edge-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--agent-dot); }
+.edge-dot.waiting { animation: pulse 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .edge-dot.waiting { animation: none; background: transparent; box-shadow: inset 0 0 0 2px var(--agent-dot); }
+}
+
+/* ------------------------------------------------ Now tab */
+.glance { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
+.glance-tile {
+  display: flex; align-items: center; gap: 10px; min-width: 0;
+  padding: 10px 12px; border-radius: var(--r-card); background: var(--surface);
+}
+.glance-icon { flex: none; color: var(--text-2); }
+.glance-icon.soon { color: var(--warn); }
+.glance-big { font-family: var(--font-display); font-size: 20px; font-weight: 600; line-height: 1.15; white-space: nowrap; }
+.glance-desc { font-family: var(--font); font-size: var(--fs-small); font-weight: 500; color: var(--text-2); }
+
+.media-card { padding: 8px; gap: 10px; }
+.media-art {
+  width: 38px; height: 38px; border-radius: 10px; flex: none; display: grid; place-items: center;
+  background: var(--surface-2); color: var(--accent);
+}
+.play-btn { width: 32px; height: 32px; border-radius: 50%; background: var(--surface-2); color: var(--text); }
+.island-body .play-btn:hover { background: var(--btn-hover); }
+
+.timers .countdown { font-size: var(--fs-title); }
+
+.quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.quick-btn {
+  height: 32px; border: 0; border-radius: 10px; background: var(--surface); color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: var(--fs-small); font-weight: 500;
+}
+.quick-btn:hover { background: var(--surface-2); }
+.quick-btn:active { transform: scale(0.97); }
+.quick-btn svg { color: var(--text-2); flex: none; }
+
+/* ------------------------------------------------ a phone viewing the screen (screenshare.py) */
+/* Orange, like the phone's own "in use" dot. It doesn't blink: it is a steady fact, not an alarm. */
+.share-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); flex: none;
+  box-shadow: 0 0 0 3px #3a2604; }
+.share-strip {
+  display: flex; align-items: center; gap: var(--space-2);
+  height: 30px; padding: 0 10px 0 14px; border-top: 1px solid var(--hairline);
+  font-size: var(--fs-small); color: var(--text-2); white-space: nowrap;
+}
+.share-strip .stop-btn { height: 22px; padding: 0 10px; }

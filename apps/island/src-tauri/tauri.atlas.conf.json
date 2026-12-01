@@ -1,0 +1,35 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Atlas",
+  "mainBinaryName": "Atlas",
+  "identifier": "com.codifylabs.atlas",
+  "bundle": {
+    "publisher": "Codify Labs",
+    "copyright": "Copyright 2026 Codify Labs",
+    "shortDescription": "Atlas, the assistant at the top of your screen",
+    "icon": [
+      "installer/icons/32x32.png",
+      "installer/icons/128x128.png",
+      "installer/icons/128x128@2x.png",
+      "installer/icons/icon.ico"
+    ],
+    "resources": {
+      "installer/stage/core/": "core/",
+      "installer/stage/models/": "models/",
+      "installer/stage/bin/": "bin/",
+      "installer/stage/apps/": "apps/",
+      "installer/stage/atlas-install.json": "atlas-install.json"
+    },
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "nsis": {
+        "installMode": "currentUser",
+        "installerIcon": "installer/icons/icon.ico",
+        "installerHooks": "installer/hooks.nsh",
+        "customLanguageFiles": { "English": "installer/English.nsh" },
+        "displayLanguageSelector": false,
+        "compression": "lzma"
+      }
+    }
+  }
+}

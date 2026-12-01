@@ -1,0 +1,186 @@
+/*
+ * Atlas Chat, the desktop chat window (src/chat). It follows the system's light or dark look, like Windows' own
+ * apps. Solid surfaces only: no blur, no see-through layers (the folded sidebar's scrim is a plain dim).
+ * The thread, composer and cards are styled in chat-thread.css from the tokens set here.
+ *
+ * Contrast (core/tests/test_chat_window.py checks these): dark --text-2 #aeaeb2 is 5.1:1 on --surface-2 #3a3a3c;
+ * --accent #8b9cff 5.5:1 on --surface #2c2c2e; light --text-2 #5c5c61 is 5.3:1 on --surface-2 #e5e5ea;
+ * --accent #4554c9 6.2:1 on #fff. Text on accent: #0b0d1a 7.6:1 (dark) and #fff 6.2:1 (light). Accent and red text
+ * never sit on the --surface-2 hover fill (4.5:1 and 4.0:1 there in dark mode): hovered rows turn them to --text.
+ */
+body.chat-body {
+  --bg: #1c1c1e;
+  --sidebar: #161618;
+  --surface: #2c2c2e;
+  --surface-2: #3a3a3c;
+  --hairline: rgba(255, 255, 255, 0.09);
+  --text: #ffffff;
+  --text-2: #aeaeb2;
+  --text-3: #aeaeb2;
+  --accent: #8b9cff;
+  --accent-ink: #0b0d1a;
+  --ok: #30d158;
+  --warn: #ff9f0a;
+  --bad: #ff6961;
+  --scrim: rgba(0, 0, 0, 0.45);
+  --shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --chat-text-size: 14px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  body.chat-body {
+    --bg: #f5f5f7;
+    --sidebar: #ebebee;
+    --surface: #ffffff;
+    --surface-2: #e5e5ea;
+    --hairline: rgba(0, 0, 0, 0.1);
+    --text: #1d1d1f;
+    --text-2: #5c5c61;
+    --text-3: #5c5c61;
+    --accent: #4554c9;
+    --accent-ink: #ffffff;
+    --ok: #1f7a35;
+    --warn: #a84b00;
+    --bad: #c4001a;
+    --scrim: rgba(0, 0, 0, 0.25);
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.08);
+    color-scheme: light;
+  }
+}
+@media (prefers-contrast: more) {
+  body.chat-body { --hairline: var(--text-2); }
+}
+
+html, body.chat-body { margin: 0; height: 100%; background: var(--bg); }
+body.chat-body {
+  color: var(--text); font-family: var(--font); font-size: 13px; -webkit-font-smoothing: antialiased; overflow: hidden;
+}
+body.chat-body #root { height: 100%; }
+body.chat-body button { cursor: default; }
+body.chat-body :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.chat-app { display: flex; height: 100%; min-width: 0; background: var(--bg); }
+
+/* ---- sidebar */
+.chat-sidebar {
+  flex: none; width: 272px; display: flex; flex-direction: column; min-height: 0; height: 100%;
+  background: var(--sidebar); border-right: 1px solid var(--hairline);
+}
+.side-head { display: flex; align-items: center; gap: 8px; padding: 12px 10px 8px 16px; min-height: 52px; }
+.side-mark { display: inline-flex; width: 26px; justify-content: center; }
+.side-name { font-family: var(--font-display); font-size: 15px; font-weight: 600; }
+.titlebar-spacer { flex: 1; }
+.icon-button {
+  flex: none; width: 36px; height: 36px; border-radius: 9px; border: 0; background: transparent; color: var(--text-2);
+  display: inline-flex; align-items: center; justify-content: center; font: inherit;
+}
+.icon-button:hover { background: var(--surface-2); color: var(--text); }
+.side-search {
+  display: flex; align-items: center; gap: 8px; margin: 0 12px 8px; padding: 0 10px; min-height: 36px; border-radius: 9px;
+  background: var(--surface); border: 1px solid var(--hairline); color: var(--text-2);
+}
+.side-search:focus-within { border-color: var(--accent); }
+.side-search input {
+  flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--text); font: inherit; font-size: 13px;
+}
+.side-search input::placeholder { color: var(--text-2); }
+.side-search input::-webkit-search-cancel-button { filter: grayscale(1); }
+.side-list { flex: 1; min-height: 0; overflow-y: auto; padding: 0 8px 16px; }
+.side-note { margin: 10px 8px; color: var(--text-2); font-size: 12.5px; line-height: 1.45; }
+.side-group { margin-top: 10px; }
+.side-group ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.side-group-title { margin: 0 8px 4px; color: var(--text-2); font-size: 11.5px; font-weight: 600; }
+.conv-row {
+  width: 100%; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 9px; background: transparent;
+  color: var(--text); font: inherit; text-align: left; display: flex; flex-direction: column; justify-content: center; gap: 3px;
+}
+.conv-row:hover { background: var(--surface-2); }
+/* Selection: a neutral raised fill, not an accent slab. */
+.conv-row.on { background: var(--surface); box-shadow: 0 0 0 1px var(--hairline); }
+.conv-line { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.conv-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.conv-row.on .conv-title { font-weight: 600; }
+.conv-time { flex: none; color: var(--text-2); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.conv-badges { display: flex; gap: 6px; }
+.conv-badge { display: inline-flex; align-items: center; gap: 3px; color: var(--text-2); font-size: 11px; }
+.conv-badge.is-research { color: var(--accent); font-weight: 500; }
+.conv-rename {
+  width: 100%; min-height: 44px; padding: 0 10px; border-radius: 9px; border: 1px solid var(--accent); outline: none;
+  background: var(--surface); color: var(--text); font: inherit; font-size: 13px;
+}
+.side-more {
+  margin: 10px 8px 0; min-height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--hairline);
+  background: transparent; color: var(--text-2); font: inherit; font-size: 12.5px;
+}
+.side-more:hover { background: var(--surface-2); color: var(--text); }
+
+/* ---- the right-click menu */
+.ctx-menu {
+  position: fixed; z-index: 30; min-width: 180px; padding: 5px; border-radius: 11px; background: var(--surface);
+  box-shadow: var(--shadow); display: flex; flex-direction: column;
+}
+.ctx-menu button {
+  display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 0 10px; border: 0; border-radius: 7px;
+  background: transparent; color: var(--text); font: inherit; font-size: 13px; text-align: left;
+}
+.ctx-menu button:hover, .ctx-menu button:focus-visible { background: var(--surface-2); outline: none; }
+.ctx-menu button.is-bad { color: var(--bad); }
+/* On the hover fill, red text would fall under 4.5:1 in dark mode: the label turns plain, the meaning stays in its words. */
+.ctx-menu button.is-bad:hover, .ctx-menu button.is-bad:focus-visible { color: var(--text); }
+.conv-row:hover .conv-badge.is-research { color: var(--text); }
+.ctx-sep { height: 1px; margin: 4px 6px; background: var(--hairline); }
+
+/* ---- main column */
+.chat-main { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; background: var(--bg); }
+.chat-titlebar {
+  flex: none; display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 8px 12px 8px 24px;
+  border-bottom: 1px solid var(--hairline);
+}
+.is-compact .chat-titlebar { padding-left: 8px; }
+.chat-title {
+  margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--font-display); font-size: 16px; font-weight: 600;
+}
+.badge-research {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+  background: var(--surface); color: var(--accent); font-size: 11.5px; font-weight: 600; border: 1px solid var(--hairline);
+}
+.conn-state { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font-size: 12px; white-space: nowrap; }
+.conn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+.chat-confirms { display: flex; flex-direction: column; gap: 10px; margin-left: 40px; }
+
+/* ---- the folded sidebar (compact width) */
+.drawer-scrim { position: fixed; inset: 0; z-index: 20; background: var(--scrim); animation: chat-fade 0.15s ease-out; }
+.drawer {
+  position: fixed; z-index: 21; top: 0; bottom: 0; left: 0; width: min(300px, 86vw); display: flex;
+  box-shadow: var(--shadow); animation: chat-slide 0.18s ease-out;
+}
+.drawer .chat-sidebar { width: 100%; border-right: 0; }
+@keyframes chat-fade { from { opacity: 0; } }
+@keyframes chat-slide { from { transform: translateX(-16px); opacity: 0; } }
+
+/* ---- toast (Undo) */
+.chat-toast {
+  position: fixed; z-index: 40; left: 50%; bottom: 92px; transform: translateX(-50%); max-width: min(520px, calc(100vw - 32px));
+  display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 16px; border-radius: 12px; min-height: 44px;
+  background: var(--text); color: var(--bg); box-shadow: var(--shadow); font-size: 13px; animation: chat-fade 0.15s ease-out;
+}
+.chat-toast span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toast-btn {
+  flex: none; min-height: 32px; padding: 0 12px; border-radius: 8px; border: 0; background: transparent;
+  color: var(--bg); font: inherit; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 2px;
+}
+.toast-close {
+  flex: none; width: 32px; height: 32px; border-radius: 8px; border: 0; background: transparent; color: var(--bg);
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.toast-btn:hover, .toast-close:hover { background: color-mix(in srgb, var(--bg) 14%, transparent); }
+.chat-app .chat-toast :focus-visible { outline: 2px solid var(--bg); outline-offset: -2px; }
+
+@media (max-width: 759px) {
+  .chat-thread { --chat-pad-x: 16px; }
+  .composer { --chat-pad-x: 12px; --chat-pad-bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer, .drawer-scrim, .chat-toast { animation: none; }
+}

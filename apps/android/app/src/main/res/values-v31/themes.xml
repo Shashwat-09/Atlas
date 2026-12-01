@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Buddy" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/buddy_black</item>
+        <item name="android:colorBackground">@color/buddy_black</item>
+        <item name="android:colorAccent">@color/buddy_eye</item>
+        <item name="android:colorPrimary">@color/buddy_black</item>
+        <item name="android:colorPrimaryDark">@color/buddy_black</item>
+        <item name="android:statusBarColor">@color/buddy_black</item>
+        <item name="android:navigationBarColor">@color/buddy_black</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowSplashScreenBackground">@color/buddy_black</item>
+    </style>
+</resources>

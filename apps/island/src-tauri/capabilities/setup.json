@@ -1,0 +1,9 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "setup",
+  "description": "The first-run setup window of an installed copy. Its commands (setup_status, setup_start, setup_close) are app commands, open to every window (see settings.json); this grants the event listener it uses.",
+  "windows": ["setup"],
+  "permissions": [
+    "core:default"
+  ]
+}

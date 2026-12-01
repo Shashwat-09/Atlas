@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "in.buddy.app",
+      "sha256_cert_fingerprints": ["C8:E2:39:F1:78:87:F6:DE:01:7C:7A:44:FA:F5:22:98:22:C6:DE:C3:32:FD:58:37:46:96:C2:86:28:F3:11:FF"]
+    }
+  }
+]

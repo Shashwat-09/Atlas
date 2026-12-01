@@ -1,0 +1,67 @@
+/*
+ * Atlas design tokens.
+ *
+ * These are the base (dark) tokens that Settings and the Office use. The notch itself is
+ * solid black in light and dark mode, like the hardware notch: its tokens are in island.css (body.island-body).
+ * Nothing in Atlas is frosted or see-through; surfaces are solid.
+ * Identity lives in a single bold colour, Atlas periwinkle, used for Atlas's
+ * eyes, the listening waveform and primary actions. Status colours mean status only.
+ *
+ * Contrast on #000: --text 21:1, --text-2 (rgba .62) 7.8:1, --text-3 (rgba .50) 5.3:1,
+ * --accent #8B9CFF 8.3:1, --warn #FF9F0A 10.3:1, --ok #30D158 10.9:1, --bad #FF6961 7.0:1.
+ */
+:root {
+  --island: #000;
+  --surface: #161618;       /* inset containers inside the island */
+  --surface-2: #232326;     /* hover / pressed */
+  --hairline: rgba(255, 255, 255, 0.1);
+  --keyline: rgba(139, 156, 255, 0.22); /* key line around the island, tinted to match */
+
+  --text: #fff;
+  --text-2: rgba(255, 255, 255, 0.62);
+  --text-3: rgba(255, 255, 255, 0.5);
+
+  --accent: #8b9cff;
+  --accent-ink: #0b0d1a;    /* text on accent fills: 7.6:1 */
+  --warn: #ff9f0a;
+  --ok: #30d158;
+  --bad: #ff6961;
+
+  /* System type: Segoe UI Variable is Windows' system face, as SF is Apple's. */
+  --font: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  --mono: "Cascadia Code", "Cascadia Mono", Consolas, monospace;
+
+  --fs-caption: 11px;
+  --fs-small: 12px;
+  --fs-body: 13px;          /* desktop default (typography.md) */
+  --fs-title: 15px;
+
+  --r-island: 22px;
+  --r-card: 14px;
+  --r-control: 9px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+}
+
+* { box-sizing: border-box; }
+
+button, input, textarea, select { font: inherit; color: inherit; }
+
+button { cursor: default; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

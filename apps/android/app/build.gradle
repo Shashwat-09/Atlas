@@ -1,0 +1,102 @@
+plugins {
+    id "com.android.application"
+}
+
+// The page the app opens. Set in gradle.properties or with -PbuddyUrl=...
+// It is the phone gateway's link (Settings > Phone), never the core's own port.
+def buddyUrl = (project.findProperty("buddyUrl") ?: "https://laptop-nnroaie1.tail05f645.ts.net/").toString()
+def buddyMode = (project.findProperty("buddyMode") ?: "twa").toString()
+def buddyUri = new URI(buddyUrl)
+// Plain http only for testing against a test gateway on this PC (adb reverse makes it localhost on the phone).
+def buddyIsLocalTest = buddyUri.scheme == "http" && buddyUri.host in ["localhost", "127.0.0.1"]
+if (!buddyUri.host || !(buddyUri.scheme == "https" || buddyIsLocalTest)) {
+    throw new GradleException("buddyUrl must be an https:// link, got: " + buddyUrl)
+}
+// The APK is served to anyone who has the link (/download/buddy.apk), so the link must carry nothing
+// secret: no #fragment (the old #t=<key> pairing links), no ?query and no user:password@. The
+// message doesn't repeat the link, so a key in it never reaches a build log.
+if (buddyUri.rawFragment != null || buddyUri.rawQuery != null || buddyUri.rawUserInfo != null || buddyUrl.contains("#")) {
+    throw new GradleException("buddyUrl must be a plain link with no #..., ?... or user@ part. "
+            + "The phone signs in with its password; nothing secret goes into the app.")
+}
+if (!(buddyMode in ["twa", "webview"])) {
+    throw new GradleException("buddyMode must be twa or webview, got: " + buddyMode)
+}
+def buddyOrigin = buddyUri.scheme + "://" + buddyUri.host + (buddyUri.port > 0 ? ":" + buddyUri.port : "")
+
+// The release key lives outside the repo: %USERPROFILE%\.buddy-android\keystore.properties
+// (storeFile, storePassword, keyAlias, keyPassword). See apps/android/README.md.
+def keyProps = new Properties()
+def keyPropsFile = file((project.findProperty("buddyKeystoreProps")
+        ?: System.getProperty("user.home") + "/.buddy-android/keystore.properties").toString())
+if (keyPropsFile.exists()) {
+    keyPropsFile.withInputStream { keyProps.load(it) }
+}
+
+android {
+    namespace = "app.buddy"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "in.buddy.app"
+        minSdk = 24
+        targetSdk = 36
+        versionCode = Integer.parseInt((project.findProperty("buddyVersionCode") ?: "1").toString())
+        versionName = (project.findProperty("buddyVersionName") ?: "1.0").toString()
+
+        buildConfigField "String", "BUDDY_URL", "\"" + buddyUrl + "\""
+        buildConfigField "String", "BUDDY_ORIGIN", "\"" + buddyOrigin + "\""
+        buildConfigField "String", "BUDDY_MODE", "\"" + buddyMode + "\""
+        manifestPlaceholders = [buddyHost: buddyUri.host, buddyUrl: buddyUrl,
+                                buddyCleartext: buddyIsLocalTest.toString()]
+        // Links the app to the site (the site links back with /.well-known/assetlinks.json).
+        resValue "string", "asset_statements",
+                "[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"" + buddyOrigin + "\"}}]"
+    }
+
+    signingConfigs {
+        release {
+            if (keyProps.getProperty("storeFile")) {
+                storeFile = file(keyProps.getProperty("storeFile"))
+                storePassword = keyProps.getProperty("storePassword")
+                keyAlias = keyProps.getProperty("keyAlias")
+                keyPassword = keyProps.getProperty("keyPassword")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+            if (keyProps.getProperty("storeFile")) {
+                signingConfig = signingConfigs.release
+            }
+        }
+    }
+
+    androidResources {
+        localeFilters += ["en"] // the app's own words are English; drops libraries' other languages
+    }
+
+    buildFeatures {
+        buildConfig = true
+        resValues = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError = false
+        checkReleaseBuilds = false
+    }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.7.4"
+    implementation "androidx.core:core:1.17.0"
+}

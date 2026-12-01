@@ -1,0 +1,9 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "office",
+  "description": "The Agents Office window. It uses Atlas's own get_token and open_settings commands, which need no entry (see settings.json); this grants the core APIs the page loads.",
+  "windows": ["office"],
+  "permissions": [
+    "core:default"
+  ]
+}

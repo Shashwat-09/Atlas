@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Atlas</string>
+    <string name="checking">Connecting to your laptop…</string>
+    <string name="offline_title">Can\'t reach your laptop</string>
+    <string name="offline_body">Check that the laptop is on, Atlas is running, and your phone has internet.</string>
+    <string name="retry">Retry</string>
+    <string name="choose_file">Choose a file</string>
+    <string name="mic_denied">Atlas needs the microphone to hear you. You can allow it in Settings.</string>
+    <string name="no_app_for_link">No app can open this link.</string>
+    <string name="downloading">Downloading…</string>
+</resources>

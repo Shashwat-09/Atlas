@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon for Android 7.x (no adaptive icons there): the same face as icon-512.png. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+    <path
+        android:fillColor="@color/buddy_body"
+        android:pathData="M130,20 H382 A110,110 0 0 1 492,130 V382 A110,110 0 0 1 382,492 H130 A110,110 0 0 1 20,382 V130 A110,110 0 0 1 130,20 Z" />
+    <path
+        android:fillColor="@color/buddy_eye"
+        android:pathData="M151,227.5 A27.5,27.5 0 0 1 206,227.5 V253.5 A27.5,27.5 0 0 1 151,253.5 Z M306,227.5 A27.5,27.5 0 0 1 361,227.5 V253.5 A27.5,27.5 0 0 1 306,253.5 Z" />
+</vector>

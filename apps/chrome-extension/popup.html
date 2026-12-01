@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Atlas</title>
+    <style>
+      :root { color-scheme: light dark; --tint: #4b5ee8; }
+      @media (prefers-color-scheme: dark) { :root { --tint: #8b9cff; } }
+      body { font: 13px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; margin: 0; width: 260px; padding: 14px; }
+      h1 { font-size: 15px; margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+      .dot { width: 8px; height: 8px; border-radius: 50%; background: #8e8e93; }
+      .connected .dot { background: #30d158; }
+      .pairing .dot { background: #ff9f0a; }
+      p { margin: 0 0 12px; color: GrayText; line-height: 1.4; }
+      .row { display: flex; gap: 8px; }
+      button { flex: 1; height: 28px; border-radius: 8px; border: 0; font: inherit; font-weight: 600; background: var(--tint); color: #fff; }
+      @media (prefers-color-scheme: dark) { button { color: #0b0d1a; } }
+      button.quiet { background: transparent; color: GrayText; font-weight: 500; }
+    </style>
+  </head>
+  <body>
+    <h1 id="title"><span class="dot"></span><span id="label">Checking…</span></h1>
+    <p id="detail"></p>
+    <div class="row">
+      <button id="reconnect">Reconnect</button>
+      <button id="forget" class="quiet">Forget Key</button>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>

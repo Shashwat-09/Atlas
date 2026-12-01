@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The notch's colours: near-black body and the periwinkle eyes. -->
+    <color name="buddy_black">#FF000000</color>
+    <color name="buddy_body">#FF0A0A0C</color>
+    <color name="buddy_eye">#FF8B9CFF</color>
+    <color name="buddy_text">#FFF2F2F5</color>
+    <color name="buddy_text_2">#FFA1A1AA</color>
+</resources>
